@@ -3,6 +3,8 @@
 Describe the book you want in your own words, choose a mood, and get suggestions that
 match the meaning rather than the keywords.
 
+**Built with:** Python, Sentence Transformers, Hugging Face Transformers, FAISS, Gradio, pandas
+
 > "A dark, twisty thriller that questions reality"
 
 - **Search by meaning** across 5,133 books, using sentence embeddings and FAISS.
