@@ -1,0 +1,6 @@
+gradio>=6
+faiss-cpu>=1.8
+numpy>=1.26
+pandas>=2
+sentence-transformers>=3
+transformers>=4.45
