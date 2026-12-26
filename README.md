@@ -1,101 +1,66 @@
-# 📚 ShelfSense
----
+# ShelfSense
 
-## 🔍 Overview
+Describe the book you want in your own words, choose a mood, and get suggestions that
+match the meaning rather than the keywords.
 
-`ShelfSense` is not your average book recommendation system. Unlike traditional recommenders that rely on keyword matches, filters, or popularity scores, `ShelfSense` uses **semantic search** and **emotional tone detection** to deliver book recommendations that truly understand your intent — and adapt to your *mood*.
+> "A dark, twisty thriller that questions reality"
 
----
+- **Search by meaning** across 5,133 books, using sentence embeddings and FAISS.
+- **Mood:** happy, sad, suspenseful, surprising or angry, judged from each book's description.
+- **Your taste:** pick books you liked and results lean towards them.
+- **Shelves** for fiction, nonfiction and children's books.
 
-## 💡 What Makes It Unique?
+## Run it
 
-### 🧠 Goes Beyond Metadata  
-Most recommenders depend on genres, ratings, or popularity. `ShelfSense` understands your input **in natural language** and searches by *meaning*, not just tags.
+```bash
+git clone https://github.com/thehaniyaakhtar/LLM-Powered-Book-Discovery-Engine-with-Contextual-User-Modeling.git
+cd LLM-Powered-Book-Discovery-Engine-with-Contextual-User-Modeling
+python -m venv .venv
+.venv\Scripts\activate          # Windows; on Mac/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
 
-> _Query Example:_  
-> “A dark, twisty thriller that questions reality.”
+The first start downloads the embedding model and indexes every book, which takes a few
+minutes. Later starts reuse the saved index. The first search with a mood is slower too,
+because it loads a second model. To do all of that ahead of time:
 
-### 🎭 Emotion-Aware Filtering  
-Select your current mood — Happy, Suspenseful, Angry, etc. — and the model adjusts results based on **emotional embeddings** in the book summaries.
+```bash
+python build_index.py --emotions
+```
 
-### 🔍 Semantic Matching  
-Uses **HuggingFace sentence embeddings** to match user queries with book descriptions at a conceptual level using vector search.
+## How it works
 
-### 📚 Clean, Responsive UX  
-Built with **Gradio**, the app displays:
+1. **Clean the data.** Books need a description of at least 25 words, and only the
+   best-known edition of each is kept.
+2. **Embed.** `all-MiniLM-L6-v2` turns each description into a vector.
+3. **Search.** Your request becomes a vector too, blended with the average of the books you
+   liked. FAISS finds the closest descriptions.
+4. **Mood.** For the 30 best matches, an emotion model scores each sentence. The strongest
+   score for the chosen emotion counts as much as how well the book matches.
 
-- Book thumbnails  
-- Smartly formatted author names  
-- Concise descriptions for each result
+`Semantic_Book_Recommender.ipynb` has the original data analysis and experiments, with
+notes on three mistakes that were found and corrected later.
 
----
+## Put it online
 
-## 🚀 Try It Out
+The app runs on [Hugging Face Spaces](https://huggingface.co/new-space) with the Gradio SDK.
+Run `python build_index.py` first and include the `cache` folder, so it starts quickly.
 
-Run the full app in Colab with **one click**:
- 
-🔗 [Launch in Google Colab](https://colab.research.google.com/drive/1AHAL1F7naaSqCJY8GsWPAsN7F96SFDJX)
-> Uses `launch(share=True)` for remote access.
+## Test
 
+```bash
+python -m unittest discover -s tests -t .
+```
+
+## Limits
+
+- Suggestions depend on publishers' descriptions, which can be vague or promotional.
+- Mood is judged from the description, not the book itself.
+- Books without a category are only found when the shelf is set to Any.
+
+## Earlier version
 
 ![phone-app](https://github.com/user-attachments/assets/62ae20ee-a9f2-4957-beab-0b04ff8e6611)
 
-Mobile Application view
-
 <img width="1860" height="818" alt="Screenshot (421)" src="https://github.com/user-attachments/assets/e2c89233-b8fb-4dc3-bd96-5e2124f0c482" />
-
-Desktop Application View
-
----
-
-## 🛠️ Tech Stack
-
-| Area           | Tools Used                         |
-|----------------|------------------------------------|
-| UI             | Gradio                             |
-| NLP Embeddings | HuggingFace Transformers           |
-| Vector Search  | FAISS + LangChain                  |
-| Backend Logic  | Python, Pandas                     |
-| Dataset        | ~1,000 books with emotion scores   |
-
----
-
-## 🧠 How It Works
-
-1. **Embed Book Descriptions**  
-   All book summaries are converted into semantic vectors using HuggingFace models.
-
-2. **Semantic Search with FAISS**  
-   User queries are embedded and compared to the dataset using vector similarity.
-
-3. **Emotion & Genre Filtering**  
-   Results are scored and re-ranked based on the selected emotional tone and genre.
-
-4. **Display Results**  
-   Shows rich outputs with title, author, image, and short summary using Gradio.
-
----
-
-## 🎯 Use Case
-
-> “You’re feeling anxious and want a calming story about hope and healing.”  
-> ShelfSense gets it.  
-> Traditional recommenders? Not really.
-
----
-
-## 🔮 Future Enhancements
-
-- Add user profiles + collaborative filtering  
-- Live sentiment analysis from Goodreads or Amazon reviews  
-- Upgrade to React or Streamlit for production-grade UI  
-
----
-
-## 🤖 Why This Project Matters
-
-- Showcases modern NLP techniques with **real user-facing value**
-- Bridges **emotion understanding** with **semantic relevance**
-- Combines multiple AI tools into a **polished, functioning product**
-
----
